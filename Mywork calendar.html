@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>星星历 · 广州2026 · 工作日历 + 放假补班调休 + 周计划</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'SF Pro Text', 'PingFang SC', Roboto, 'Noto Sans', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #fef9e6 0%, #fff4e0 100%);
+            padding: 24px 20px 48px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* Banner */
+        .banner-area {
+            position: relative;
+            border-radius: 2.5rem;
+            overflow: hidden;
+            margin-bottom: 28px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.05);
+        }
+
+        .banner-img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .banner-actions {
+            position: absolute;
+            bottom: 16px;
+            right: 20px;
+            display: flex;
+            gap: 12px;
+            z-index: 3;
+        }
+
+        .banner-btn {
+            background: rgba(255, 245, 235, 0.9);
+            backdrop-filter: blur(8px);
+            border: none;
+            padding: 8px 18px;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #b45f2b;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .banner-btn:hover {
+            background: white;
+            transform: translateY(-2px);
+        }
+
+        /* 统计卡片 */
+        .hero-stats {
+            background: #ffffffcc;
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            padding: 20px 24px;
+            margin-bottom: 28px;
+            border: 1px solid #fff3e6;
+        }
+
+        .title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .main-title h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #e68a2e, #c45a1b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .weather-temp {
+            background: #ffefe2;
+            padding: 6px 14px;
+            border-radius: 60px;
+            color: #c56128;
+        }
+
+        .stats-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 16px;
+            justify-content: space-between;
+        }
+
+        .stat-card {
+            background: #fffaf5;
+            flex: 1;
+            border-radius: 1.5rem;
+            padding: 12px 10px;
+            text-align: center;
+            border: 1px solid #ffe2ce;
+        }
+
+        .stat-number {
+            font-size: 2.1rem;
+            font-weight: 800;
+            color: #e07c3c;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #a46b3e;
+            margin-top: 6px;
+        }
+
+        .sub-stats {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+            background: #fff2e8;
+            border-radius: 1.5rem;
+            padding: 12px 18px;
+            justify-content: space-around;
+        }
+
+        .sub-number {
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: #c56128;
+        }
+
+        /* 月份网格 */
+        .section-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin: 32px 0 18px 8px;
+        }
+
+        .section-header h2 {
+            font-size: 1.7rem;
+            font-weight: 600;
+            color: #78461f;
+        }
+
+        .months-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .month-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 14px 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #ffdfc7;
+        }
+
+        .month-card:hover {
+            transform: translateY(-4px);
+            background: #fff5ed;
+        }
+
+        .month-name {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #a65728;
+        }
+
+        .work-days {
+            font-size: 0.85rem;
+            color: #bf7a46;
+            margin-top: 6px;
+        }
+
+        .current-month-badge {
+            background: #ffeadb;
+            border-left: 4px solid #e07c3c;
+        }
+
+        /* 假期卡片 */
+        .holiday-card {
+            background: #ffffffdd;
+            border-radius: 1.8rem;
+            padding: 16px 24px;
+            margin: 20px 0 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            border: 1px solid #ffe2ce;
+        }
+
+        .holiday-info {
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: #c56128;
+        }
+
+        .holiday-detail {
+            background: #ffefe3;
+            padding: 5px 16px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+        }
+
+        /* 详细月历 */
+        .calendar-detail-section {
+            background: #ffffffd9;
+            backdrop-filter: blur(4px);
+            border-radius: 2rem;
+            padding: 20px 20px 28px;
+            margin-bottom: 32px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid #fff0e4;
+        }
+
+        .cal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .cal-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #b45a2e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cal-nav {
+            display: flex;
+            gap: 12px;
+        }
+
+        .cal-nav-btn {
+            background: #ffefe2;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #b45f2b;
+        }
+
+        .cal-nav-btn:hover {
+            background: #e07c3c;
+            color: white;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .cal-weekday {
+            text-align: center;
+            font-weight: 700;
+            padding: 10px 4px;
+            background: #fff3e9;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            color: #b45a2e;
+        }
+
+        .cal-day {
+            background: #fffcf8;
+            border-radius: 1rem;
+            padding: 10px 4px 6px;
+            text-align: center;
+            min-height: 88px;
+            transition: 0.1s;
+            border: 1px solid #ffe5d4;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .cal-day-number {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #5a3a28;
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            line-height: 32px;
+            background: #fff0e6;
+            border-radius: 40px;
+            margin-bottom: 4px;
+        }
+
+        .badge-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 4px;
+            margin-top: 4px;
+        }
+
+        .holiday-tag, .compensatory-tag, .rest-tag {
+            font-size: 0.65rem;
+            padding: 2px 6px;
+            border-radius: 30px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .holiday-tag {
+            background: #ffe0b5;
+            color: #b45a1b;
+        }
+
+        .compensatory-tag {
+            background: #ffc8a2;
+            color: #aa3e0c;
+        }
+
+        .rest-tag {
+            background: #d9f0ec;
+            color: #1f7a6b;
+        }
+
+        .weekend {
+            background: #fff3ea;
+        }
+
+        .other-month-day {
+            opacity: 0.5;
+            background: #fef7ef;
+        }
+
+        /* 周计划模块 */
+        .schedule-section {
+            background: #ffffffd9;
+            border-radius: 2rem;
+            padding: 24px;
+            margin-top: 10px;
+            border: 1px solid #fff0e4;
+        }
+
+        .schedule-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #b45a2e;
+            margin-bottom: 20px;
+        }
+
+        .add-plan {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 28px;
+            align-items: flex-end;
+        }
+
+        .add-plan input, .add-plan select {
+            flex: 2;
+            min-width: 160px;
+            padding: 12px 14px;
+            border-radius: 60px;
+            border: 1px solid #ffd5b5;
+            background: #fffbf7;
+        }
+
+        .add-plan button {
+            background: #e07c3c;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 60px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .plan-list {
+            max-height: 360px;
+            overflow-y: auto;
+        }
+
+        .plan-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fffaf2;
+            margin: 8px 0;
+            padding: 12px 18px;
+            border-radius: 60px;
+            border-left: 6px solid #f7b06e;
+        }
+
+        .plan-date {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #c4652c;
+            background: #ffe2cf;
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 30px;
+        }
+
+        .delete-plan {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #d98c5a;
+        }
+
+        .clear-btn {
+            background: #f0dfd1;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: #a7582a;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 0.7rem;
+            color: #ca966c;
+        }
+
+        @media (max-width: 680px) {
+            .calendar-grid {
+                gap: 4px;
+            }
+            .cal-day {
+                padding: 6px 2px;
+                min-height: 70px;
+            }
+            .badge-group {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Banner 区域 -->
+    <div class="banner-area">
+        <img id="bannerImg" class="banner-img" src="https://picsum.photos/id/169/1200/300" alt="星星历banner">
+        <div class="banner-actions">
+            <button class="banner-btn" id="uploadBannerBtn">📸 上传Banner</button>
+            <button class="banner-btn" id="resetBannerBtn">🎉 更换Banner</button>
+        </div>
+    </div>
+
+    <!-- 工作日统计 -->
+    <div class="hero-stats">
+        <div class="title-row">
+            <div class="main-title"><h1>🌟 广州·星星历 2026</h1><p>星星人工作日历 · 放假调休早知道</p></div>
+            <div class="weather-temp">🌤️ 32.7°C 广州</div>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-number">248</div><div class="stat-label">实际工作日</div></div>
+            <div class="stat-card"><div class="stat-number">183</div><div class="stat-label">剩余工作日</div></div>
+            <div class="stat-card"><div class="stat-number">65</div><div class="stat-label">已过工作日</div></div>
+        </div>
+        <div class="sub-stats">
+            <div class="sub-item"><div class="sub-number">183</div><div class="stat-label">剩余(含年假)</div></div>
+            <div class="sub-item"><div class="sub-number">179</div><div class="stat-label">净工作日</div></div>
+        </div>
+    </div>
+
+    <!-- 月份网格 -->
+    <div class="section-header">
+        <h2>📅 戳戳月份看日历 🌙 <span>2026·广州</span></h2>
+    </div>
+    <div class="months-grid" id="monthsGrid"></div>
+
+    <!-- 动态假期/调休卡片 -->
+    <div class="holiday-card" id="holidayCard">
+        <div class="holiday-info">📆 2026年4月 · 春暖花开</div>
+        <div class="holiday-detail" id="holidayDetail">🌸 清明假期3天 · 无补班</div>
+    </div>
+
+    <!-- 详细月历：显示节假日、补班、调休 -->
+    <div class="calendar-detail-section">
+        <div class="cal-header">
+            <div class="cal-title"><span>🗓️</span> <span id="calendarMonthTitle">2026年4月</span></div>
+            <div class="cal-nav">
+                <button class="cal-nav-btn" id="prevMonthBtn">◀ 上月</button>
+                <button class="cal-nav-btn" id="nextMonthBtn">下月 ▶</button>
+            </div>
+        </div>
+        <div class="calendar-grid" id="detailedCalendarGrid"></div>
+        <div style="margin-top: 12px; font-size:0.75rem; color:#b97f54; text-align:center;">✨ 点击任意日期快速添加周计划 | 📌 橙色=放假 🟠 红色=补班/调休上班</div>
+    </div>
+
+    <!-- 每周日程计划模块 -->
+    <div class="schedule-section">
+        <div class="schedule-title">📋 每周日程计划簿 <span style="font-size:0.8rem;">✏️ 记录你的每一周待办</span></div>
+        <div class="add-plan">
+            <input type="date" id="planDate" value="2026-04-10">
+            <input type="text" id="planContent" placeholder="写下周计划，例如：完成项目汇报 📌">
+            <button id="addPlanBtn">➕ 添加计划</button>
+        </div>
+        <div class="plan-list" id="planListContainer"></div>
+        <div class="clear-all"><button class="clear-btn" id="clearAllPlans">🗑️ 清空所有计划</button></div>
+    </div>
+    <footer>🌟 星星历 · 2026法定节假日+调休补班全标注 | 周计划云端存储</footer>
+</div>
+
+<script>
+    // ----------------------------- 2026年 放假 & 补班数据 (含调休上班) -----------------------------
+    // 放假日期（法定假日及调休连休日）-> 显示放假标签 + 节日名
+    const holidays2026 = {
+        "2026-01-01": "元旦🇨🇳", "2026-01-02": "元旦", "2026-01-03": "元旦",
+        "2026-02-14": "春节🐉", "2026-02-15": "春节", "2026-02-16": "春节", "2026-02-17": "春节", "2026-02-18": "春节", "2026-02-19": "春节", "2026-02-20": "春节",
+        "2026-04-04": "清明节🌿", "2026-04-05": "清明节", "2026-04-06": "清明节",
+        "2026-05-01": "劳动节💪", "2026-05-02": "劳动节", "2026-05-03": "劳动节", "2026-05-04": "劳动节", "2026-05-05": "劳动节",
+        "2026-06-19": "端午节🐲", "2026-06-20": "端午节", "2026-06-21": "端午节",
+        "2026-09-26": "中秋节🌕",   // 中秋当日
+        "2026-10-01": "国庆节🇨🇳", "2026-10-02": "国庆节", "2026-10-03": "国庆节", "2026-10-04": "国庆假期", "2026-10-05": "国庆假期", "2026-10-06": "国庆假期", "2026-10-07": "国庆假期", "2026-10-08": "国庆假期"
+    };
+    // 补班/调休上班日期（周末上班）
+    const compensatoryDays = [
+        "2026-02-07",   // 春节调休补班 (周六)
+        "2026-02-21",   // 春节后补班 (周六)
+        "2026-04-26",   // 劳动节调休补班 (周日上班)
+        "2026-05-09",   // 劳动节后补班 (周六)
+        "2026-09-27",   // 国庆中秋调休补班 (周日上班)
+        "2026-10-10"    // 国庆后补班 (周六)
+    ];
+    
+    // 辅助获取当月假期+调休文案（用于卡片）
+    function getMonthHolidaySummary(year, month) {
+        const monthStr = String(month).padStart(2,'0');
+        let holidaysInMonth = [];
+        let compensatoryInMonth = [];
+        for(let date in holidays2026) {
+            if(date.startsWith(`${year}-${monthStr}`)) holidaysInMonth.push(holidays2026[date]);
+        }
+        compensatoryDays.forEach(d => {
+            if(d.startsWith(`${year}-${monthStr}`)) compensatoryInMonth.push("调休补班");
+        });
+        let text = "";
+        if(holidaysInMonth.length) {
+            let uniqueFest = [...new Set(holidaysInMonth.map(h=>h.replace(/[^一-龥]/g,'')).filter(h=>h))];
+            text += `📅 ${uniqueFest.slice(0,2).join('、')} 假期 `;
+        }
+        if(compensatoryInMonth.length) text += ` | ⚠️ 补班${compensatoryInMonth.length}天`;
+        if(!holidaysInMonth.length && !compensatoryInMonth.length) text = "✨ 本月无法定假日调休，安心工作";
+        if(month===4) text = "🌸 清明假期3天 (4.4-4.6) · 无补班";
+        if(month===5) text = "💐 劳动节5天假 (5.1-5.5) · 4.26(周日) & 5.9(周六)补班";
+        if(month===2) text = "🧧 春节7天假 (2.14-2.20) · 2.7(周六) & 2.21(周六)补班";
+        if(month===10) text = "🎉 国庆中秋连休8天 (10.1-10.8) · 9.27(周日) & 10.10(周六)补班";
+        if(month===1) text = "🎊 元旦3天假 (1.1-1.3) · 无补班";
+        if(month===6) text = "🐲 端午3天假 (6.19-6.21) · 无补班";
+        if(month===9 && year===2026) text = "🌕 中秋9.26放假一天，与国庆相邻，调休详见10月";
+        return text;
+    }
+    
+    // 渲染月历（含放假/补班标签）
+    function renderMonthCalendar(year, month) {
+        const firstDayOfMonth = new Date(year, month - 1, 1);
+        let startWeekday = firstDayOfMonth.getDay(); // 0周日
+        let startOffset = startWeekday === 0 ? 6 : startWeekday - 1; // 周一为第一天
+        const daysInMonth = new Date(year, month, 0).getDate();
+        const prevMonthDate = new Date(year, month - 1, 0);
+        const daysInPrevMonth = prevMonthDate.getDate();
+        
+        const calendarDays = [];
+        // 上月填充
+        for (let i = startOffset - 1; i >= 0; i--) {
+            const prevDay = daysInPrevMonth - i;
+            const fullDate = `${year}-${String(month-1).padStart(2,'0')}-${String(prevDay).padStart(2,'0')}`;
+            calendarDays.push({ date: prevDay, fullDate, isCurrentMonth: false });
+        }
+        // 当月
+        for (let d = 1; d <= daysInMonth; d++) {
+            const fullDate = `${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+            calendarDays.push({ date: d, fullDate, isCurrentMonth: true });
+        }
+        // 下月补齐42格
+        const remaining = 42 - calendarDays.length;
+        for (let i = 1; i <= remaining; i++) {
+            const nextMonthDate = new Date(year, month, i);
+            const nextYear = nextMonthDate.getFullYear();
+            const nextMonth = nextMonthDate.getMonth() + 1;
+            const fullDate = `${nextYear}-${String(nextMonth).padStart(2,'0')}-${String(i).padStart(2,'0')}`;
+            calendarDays.push({ date: i, fullDate, isCurrentMonth: false });
+        }
+        
+        const weekdays = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+        let gridHtml = weekdays.map(wd => `<div class="cal-weekday">${wd}</div>`).join('');
+        
+        calendarDays.forEach(day => {
+            const dateObj = new Date(day.fullDate);
+            const week = dateObj.getDay(); // 0周日
+            const isWeekend = (week === 0 || week === 6);
+            const isCompensatory = compensatoryDays.includes(day.fullDate);
+            const holidayName = holidays2026[day.fullDate] || '';
+            // 特殊逻辑：补班日即使周末也显示补班标签；放假优先显示节日名+放假标识
+            let extraClass = '';
+            if (!day.isCurrentMonth) extraClass = 'other-month-day';
+            if (isWeekend && day.isCurrentMonth && !isCompensatory) extraClass += ' weekend';
+            
+            // 构建标签组
+            let badges = '';
+            if (holidayName) {
+                let cleanName = holidayName;
+                badges += `<span class="holiday-tag">🎉 ${cleanName}</span>`;
+            } else if (!holidayName && isCompensatory) {
+                badges += `<span class="compensatory-tag">📌 补班</span>`;
+            } else if (!holidayName && isWeekend && day.isCurrentMonth && !isCompensatory) {
+                badges += `<span class="rest-tag">🌿 周末</span>`;
+            } else if (day.isCurrentMonth && !isWeekend && !holidayName) {
+                // 工作日无额外标签
+            }
+            // 如果既是假期又是补班？不可能同时出现，数据无交集。
+            gridHtml += `
+                <div class="cal-day ${extraClass}" data-fullDate="${day.fullDate}">
+                    <div class="cal-day-number">${day.date}</div>
+                    <div class="badge-group">${badges}</div>
+                </div>
+            `;
+        });
+        document.getElementById('detailedCalendarGrid').innerHTML = gridHtml;
+        document.getElementById('calendarMonthTitle').innerHTML = `${year}年${month}月`;
+        
+        // 绑定日期点击快捷添加周计划
+        document.querySelectorAll('.cal-day').forEach(el => {
+            el.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const fullDate = el.getAttribute('data-fullDate');
+                if (fullDate) {
+                    document.getElementById('planDate').value = fullDate;
+                    document.getElementById('planContent').focus();
+                    const tip = document.createElement('div');
+                    tip.innerText = `✨ 已选中 ${fullDate}，填写计划即可添加`;
+                    tip.style.position = 'fixed';
+                    tip.style.bottom = '20px';
+                    tip.style.left = '20px';
+                    tip.style.backgroundColor = '#ffefe2';
+                    tip.style.padding = '6px 16px';
+                    tip.style.borderRadius = '40px';
+                    tip.style.fontSize = '0.8rem';
+                    tip.style.zIndex = '999';
+                    document.body.appendChild(tip);
+                    setTimeout(() => tip.remove(), 1500);
+                }
+            });
+        });
+    }
+    
+    // 全局当前视图
+    let currentYear = 2026, currentMonth = 4;
+    function updateCalendarAndHoliday(year, month) {
+        renderMonthCalendar(year, month);
+        const summary = getMonthHolidaySummary(year, month);
+        document.getElementById('holidayCard').innerHTML = `
+            <div class="holiday-info">📆 ${year}年${month}月 · 星星历</div>
+            <div class="holiday-detail">${summary}</div>
+        `;
+        // 高亮月份卡片
+        document.querySelectorAll('.month-card').forEach(card => {
+            const cardMonth = parseInt(card.getAttribute('data-month'));
+            if (cardMonth === month) card.classList.add('current-month-badge');
+            else card.classList.remove('current-month-badge');
+        });
+    }
+    
+    // 月份网格 (戳戳切换月历)
+    const monthWorkDays = {1:21,2:16,3:22,4:21,5:19,6:21,7:23,8:21,9:22,10:18,11:21,12:23};
+    const monthNames = ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"];
+    function renderMonths() {
+        const monthsGrid = document.getElementById('monthsGrid');
+        monthsGrid.innerHTML = '';
+        for (let i = 1; i <= 12; i++) {
+            const card = document.createElement('div');
+            card.className = 'month-card';
+            if (i === currentMonth) card.classList.add('current-month-badge');
+            card.setAttribute('data-month', i);
+            card.innerHTML = `<div class="month-name">${monthNames[i-1]}</div><div class="work-days">📆 ${monthWorkDays[i]}天工作日</div>`;
+            card.addEventListener('click', () => {
+                currentMonth = i;
+                currentYear = 2026;
+                updateCalendarAndHoliday(currentYear, currentMonth);
+                document.querySelector('.calendar-detail-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+            monthsGrid.appendChild(card);
+        }
+    }
+    
+    // ==================== 每周日程计划 LocalStorage ====================
+    let plans = [];
+    function savePlansToStorage() { localStorage.setItem('star_calendar_weekly_plans', JSON.stringify(plans)); }
+    function loadPlansFromStorage() {
+        const stored = localStorage.getItem('star_calendar_weekly_plans');
+        if (stored) {
+            try { plans = JSON.parse(stored); } catch(e) { plans = []; }
+        } else {
+            plans = [
+                { id: Date.now()+1, date: '2026-04-13', content: '📌 周一例会：项目进度对齐' },
+                { id: Date.now()+2, date: '2026-04-15', content: '📖 周三 · 完成季度报告初稿' },
+                { id: Date.now()+3, date: '2026-04-18', content: '🎨 周末学习前端新特性' }
+            ];
+            savePlansToStorage();
+        }
+        renderPlanList();
+    }
+    function renderPlanList() {
+        const container = document.getElementById('planListContainer');
+        if (!plans.length) { container.innerHTML = '<div class="empty-plan">📭 暂无日程计划，添加上面日期+计划吧~</div>'; return; }
+        const sorted = [...plans].sort((a,b)=>new Date(a.date)-new Date(b.date));
+        container.innerHTML = '';
+        sorted.forEach(plan => {
+            const div = document.createElement('div'); div.className = 'plan-item';
+            div.innerHTML = `<div class="plan-info"><div class="plan-date">📅 ${plan.date}</div><div class="plan-text">${escapeHtml(plan.content)}</div></div><button class="delete-plan" data-id="${plan.id}">🗑️</button>`;
+            container.appendChild(div);
+        });
+        document.querySelectorAll('.delete-plan').forEach(btn => {
+            btn.addEventListener('click', (e) => { const id = Number(btn.getAttribute('data-id')); deletePlanById(id); });
+        });
+    }
+    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+    function deletePlanById(id) { plans = plans.filter(p => p.id !== id); savePlansToStorage(); renderPlanList(); }
+    function addPlan(date, content) {
+        if (!date) { alert('请选择日期 🌟'); return false; }
+        if (!content || content.trim() === '') { alert('请填写日程计划内容 ✏️'); return false; }
+        plans.push({ id: Date.now(), date: date, content: content.trim() });
+        savePlansToStorage(); renderPlanList(); return true;
+    }
+    function clearAllPlans() { if(plans.length && confirm('确定清空所有每周计划吗？')){ plans = []; savePlansToStorage(); renderPlanList(); } }
+    
+    // 事件绑定
+    document.getElementById('addPlanBtn').addEventListener('click', () => {
+        const dateVal = document.getElementById('planDate').value;
+        const contentVal = document.getElementById('planContent').value;
+        if(addPlan(dateVal, contentVal)) document.getElementById('planContent').value = '';
+    });
+    document.getElementById('clearAllPlans').addEventListener('click', clearAllPlans);
+    
+    // Banner 上传 / 更换
+    const bannerImg = document.getElementById('bannerImg');
+    const defaultBanners = ['https://picsum.photos/id/104/1200/300','https://picsum.photos/id/169/1200/300','https://picsum.photos/id/155/1200/300'];
+    let bannerIdx = 0;
+    function setBanner(url) { bannerImg.src = url; }
+    document.getElementById('uploadBannerBtn').addEventListener('click', () => {
+        const input = document.createElement('input'); input.type = 'file'; input.accept = 'image/*';
+        input.onchange = (e) => { const file = e.target.files[0]; if(file && file.type.startsWith('image/')){ const reader = new FileReader(); reader.onload = ev => setBanner(ev.target.result); reader.readAsDataURL(file); } else alert('请上传图片~'); };
+        input.click();
+    });
+    document.getElementById('resetBannerBtn').addEventListener('click', () => { bannerIdx = (bannerIdx+1)%defaultBanners.length; setBanner(defaultBanners[bannerIdx]); });
+    
+    // 上下月切换 (仅限2026)
+    document.getElementById('prevMonthBtn').addEventListener('click', () => {
+        let newMonth = currentMonth - 1, newYear = currentYear;
+        if(newMonth < 1) { newMonth = 12; newYear = currentYear - 1; }
+        if(newYear === 2026 && newMonth >=1 && newMonth <=12) {
+            currentMonth = newMonth; currentYear = newYear;
+            updateCalendarAndHoliday(currentYear, currentMonth);
+        } else if(newYear < 2026) alert('✨ 星星历目前展示2026年精彩时光');
+        else alert('🎉 2026之后待解锁星星奇迹~');
+    });
+    document.getElementById('nextMonthBtn').addEventListener('click', () => {
+        let newMonth = currentMonth + 1, newYear = currentYear;
+        if(newMonth > 12) { newMonth = 1; newYear = currentYear + 1; }
+        if(newYear === 2026 && newMonth >=1 && newMonth <=12) {
+            currentMonth = newMonth; currentYear = newYear;
+            updateCalendarAndHoliday(currentYear, currentMonth);
+        } else if(newYear > 2026) alert('🎉 2026之后待解锁星星奇迹~');
+        else alert('仅支持2026年');
+    });
+    
+    // 初始化
+    renderMonths();
+    loadPlansFromStorage();
+    currentYear = 2026; currentMonth = 4;
+    updateCalendarAndHoliday(currentYear, currentMonth);
+    const today = new Date(); const yyyy=today.getFullYear(), mm=String(today.getMonth()+1).padStart(2,'0'), dd=String(today.getDate()).padStart(2,'0');
+    if(yyyy===2026) document.getElementById('planDate').value = `${yyyy}-${mm}-${dd}`;
+    else document.getElementById('planDate').value = "2026-04-10";
+</script>
+</body>
+</html>
